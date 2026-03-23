@@ -3,136 +3,399 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ goal.title }} - Детали цели</title>
+    <title>{{ goal.title }} | Детали цели</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
-            padding: 20px;
-            min-height: 100vh;
+            padding: 0;
+            box-sizing: border-box;
         }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            color: #1a2c3e;
+        }
+
         .container {
             max-width: 800px;
             margin: 0 auto;
+            padding: 40px 20px;
         }
+
         .back-link {
-            display: inline-block;
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             text-decoration: none;
-            margin-bottom: 20px;
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 8px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+            transition: color 0.2s;
         }
+
+        .back-link:hover {
+            color: #2c3e50;
+        }
+
         .goal-card {
             background: white;
-            border-radius: 15px;
+            border-radius: 16px;
             padding: 30px;
             margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid #e9ecef;
+            position: relative;
         }
+
         .goal-title {
             font-size: 28px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-right: 100px;
         }
-        .goal-deadline {
-            color: #666;
+
+        .goal-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
             margin-bottom: 20px;
-            font-size: 16px;
         }
-        .progress-form {
-            background: #f8f9fa;
+
+        .badge-active { background: #e8f0fe; color: #3b82f6; }
+        .badge-in_progress { background: #fef3e8; color: #f59e0b; }
+        .badge-completed { background: #e8f5e9; color: #10b981; }
+
+        .goal-description {
+            background: #f8f9fc;
             padding: 20px;
-            border-radius: 10px;
+            border-radius: 12px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .goal-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #94a3b8;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .action-buttons {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-complete {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-complete:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid #e9ecef;
+        }
+
+        .progress-stats {
+            background: #f8f9fc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .progress-percent {
+            font-size: 48px;
+            font-weight: 700;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            background: #e9ecef;
+            border-radius: 20px;
+            height: 6px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: #3b82f6;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .add-progress-form {
             margin-bottom: 30px;
         }
-        .progress-list {
-            margin-top: 20px;
-        }
-        .progress-item {
-            background: #f8f9fa;
-            padding: 15px;
-            margin-bottom: 10px;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        .progress-date {
-            font-size: 12px;
-            color: #999;
-            margin-bottom: 5px;
-        }
-        .progress-desc {
-            font-size: 16px;
-            color: #333;
-        }
-        h3 {
-            color: #333;
+
+        .add-progress-form h3 {
+            font-size: 18px;
             margin-bottom: 15px;
+            color: #2c3e50;
         }
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
             border-radius: 8px;
-            font-size: 16px;
-            margin-bottom: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
         }
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .btn-primary {
+            background: #2c3e50;
             color: white;
             border: none;
             padding: 10px 20px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 14px;
+            transition: background 0.2s;
         }
+
+        .btn-primary:hover {
+            background: #1e2a36;
+        }
+
+        .progress-list {
+            margin-top: 30px;
+        }
+
+        .progress-list h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .progress-item {
+            background: #f8f9fc;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.2s;
+        }
+
+        .progress-item:hover {
+            background: #f1f5f9;
+        }
+
+        .progress-date {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .progress-desc {
+            color: #2c3e50;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .delete-progress {
+            background: none;
+            border: none;
+            color: #cbd5e0;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+
+        .delete-progress:hover {
+            color: #ef4444;
+        }
+
         .empty-progress {
             text-align: center;
-            color: #999;
-            padding: 30px;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e9ecef;
+        }
+
+        @media (max-width: 600px) {
+            .goal-title {
+                font-size: 22px;
+                padding-right: 0;
+            }
+            .action-buttons {
+                position: static;
+                margin-top: 15px;
+                justify-content: flex-end;
+            }
+            .goal-card {
+                padding: 20px;
+            }
+            .input-group {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <a href="/" class="back-link">← Назад к списку целей</a>
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Назад
+        </a>
 
         <div class="goal-card">
             <div class="goal-title">{{ goal.title }}</div>
-            <div class="goal-deadline">
-                📅 Срок выполнения: {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Не указан' }}
+            <div class="goal-badge badge-{{ goal.status if goal.status else 'active' }}">
+                {% if goal.status == 'completed' %}✓ Выполнена
+                {% elif goal.status == 'in_progress' %}⚡ В процессе
+                {% else %}🎯 Активна{% endif %}
             </div>
-            <div class="goal-progress">
-                🎯 Всего шагов: {{ goal.progress_items|length }}
+
+            <div class="action-buttons">
+                {% if goal.status != 'completed' %}
+                <form action="/complete_goal/{{ goal.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn-complete" onclick="return confirm('Отметить цель как выполненную?')">
+                        <i class="fas fa-check"></i> Выполнить
+                    </button>
+                </form>
+                {% endif %}
+                <form action="/delete_goal/{{ goal.id }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn-delete" onclick="return confirm('Вы уверены? Цель и весь прогресс будут удалены безвозвратно.')">
+                        <i class="fas fa-trash-alt"></i> Удалить
+                    </button>
+                </form>
             </div>
-        </div>
 
-        <div class="progress-form">
-            <h3>➕ Добавить шаг прогресса</h3>
-            <form action="/add_progress/{{ goal.id }}" method="POST">
-                <input type="text" name="description" placeholder="Что вы сделали для достижения цели?" required>
-                <button type="submit">Добавить шаг</button>
-            </form>
-        </div>
-
-        <div class="progress-list">
-            <h3>📝 История прогресса</h3>
-            {% if goal.progress_items %}
-                {% for item in goal.progress_items|reverse %}
-                <div class="progress-item">
-                    <div class="progress-date">{{ item.date }}</div>
-                    <div class="progress-desc">{{ item.description }}</div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty-progress">
-                    Пока нет записей о прогрессе. Добавьте первый шаг!
-                </div>
+            {% if goal.description %}
+            <div class="goal-description">
+                {{ goal.description }}
+            </div>
             {% endif %}
+
+            <div class="goal-meta">
+    <span><i class="far fa-calendar"></i>
+        Срок:
+        {% if goal.deadline %}
+            {% set deadline_parts = goal.deadline[:16].replace('T', ' ') %}
+            {{ deadline_parts }}
+        {% else %}
+            Не указан
+        {% endif %}
+    </span>
+    <span><i class="fas fa-chart-line"></i> {{ goal.progress_items|length }} шагов</span>
+</div>
+
+        <div class="progress-section">
+            <div class="progress-stats">
+                <div class="progress-percent">
+                    {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%
+                </div>
+                <div style="color: #7f8c8d; font-size: 14px;">общий прогресс</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%"></div>
+                </div>
+            </div>
+
+            <div class="add-progress-form">
+                <h3>Добавить шаг</h3>
+                <form action="/add_progress/{{ goal.id }}" method="POST">
+                    <div class="input-group">
+                        <input type="text" name="description" placeholder="Что вы сделали?" required>
+                        <button type="submit" class="btn-primary">Добавить</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="progress-list">
+                <h3>История</h3>
+                {% if goal.progress_items %}
+                    {% for item in goal.progress_items|reverse %}
+                    <div class="progress-item">
+                        <div style="flex: 1;">
+                            <div class="progress-date">
+                                <i class="far fa-clock"></i> {{ item.date }}
+                            </div>
+                            <div class="progress-desc">{{ item.description }}</div>
+                        </div>
+                        <form action="/delete_progress/{{ goal.id }}/{{ item.id }}" method="POST">
+                            <button type="submit" class="delete-progress" onclick="return confirm('Удалить этот шаг?')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-progress">
+                        <i class="far fa-smile" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                        <p>Нет записей о прогрессе</p>
+                        <p style="font-size: 13px; margin-top: 5px;">Добавьте первый шаг</p>
+                    </div>
+                {% endif %}
+            </div>
         </div>
     </div>
 </body>

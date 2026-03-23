@@ -3,163 +3,699 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мои цели</title>
+    <title>Цели | Минималистичный трекер</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        * {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            color: #1a2c3e;
+            line-height: 1.5;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
             min-height: 100vh;
-        }
-        .container {
-            max-width: 1200px;
+            max-width: 1600px;
             margin: 0 auto;
-        }
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
-        .form-card {
             background: white;
-            border-radius: 15px;
-            padding: 20px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+        }
+
+        /* Левая панель - календарь */
+        .sidebar {
+            width: 380px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            padding: 40px 30px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Правая панель - цели */
+        .main {
+            flex: 1;
+            background: #f8f9fc;
+            padding: 40px 50px;
+            overflow-y: auto;
+        }
+
+        /* Календарь */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
-        .form-group {
-            margin-bottom: 15px;
+
+        .calendar-month {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
         }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            color: #333;
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
         }
-        input[type="text"], input[type="datetime-local"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
+
+        .calendar-nav a {
+            text-decoration: none;
+            color: #7f8c8d;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .calendar-nav a:hover {
+            background: #f0f2f5;
+            color: #2c3e50;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
             border-radius: 8px;
-            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            background: white;
+            font-weight: 500;
         }
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        .calendar-day:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .calendar-day.other-month {
+            color: #cbd5e0;
+            background: #fafbfc;
+        }
+
+        .calendar-day.today {
+            background: #e8f0fe;
+            font-weight: 700;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+
+        .day-number {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .day-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            margin-top: 2px;
+        }
+
+        /* Цветовая индикация дедлайнов */
+        .calendar-day.has-deadline .day-dot {
+            width: 6px;
+            height: 6px;
+        }
+
+        .calendar-day.deadline-upcoming .day-dot {
+            background: #f59e0b;
+        }
+
+        .calendar-day.deadline-soon .day-dot {
+            background: #ef4444;
+            width: 8px;
+            height: 8px;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+        }
+
+        .calendar-day.deadline-today .day-dot {
+            background: #dc2626;
+            width: 10px;
+            height: 10px;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+
+        .calendar-day.deadline-passed {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .calendar-day.deadline-passed .day-dot {
+            background: #9ca3af;
+            width: 6px;
+            height: 6px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Тултип с информацией о целях */
+        .calendar-day {
+            position: relative;
+        }
+
+        .calendar-day .deadline-tooltip {
+            visibility: hidden;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+            margin-bottom: 8px;
+            pointer-events: none;
+        }
+
+        .calendar-day .deadline-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #2c3e50 transparent transparent transparent;
+        }
+
+        .calendar-day:hover .deadline-tooltip {
+            visibility: visible;
+        }
+
+        /* Статистика */
+        .stats {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Карточки целей */
+        .goals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .goals-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .add-goal-btn {
+            background: #2c3e50;
             color: white;
             border: none;
             padding: 10px 20px;
             border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: transform 0.2s;
-        }
-        button:hover {
-            transform: translateY(-2px);
-        }
-        .goals-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 20px;
-        }
-        .goal-card {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
-        }
-        .goal-card:hover {
-            transform: translateY(-5px);
-        }
-        .goal-title {
-            font-size: 20px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        .goal-deadline {
-            color: #666;
-            margin-bottom: 15px;
             font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .goal-progress {
-            color: #667eea;
-            margin-bottom: 15px;
+
+        .add-goal-btn:hover {
+            background: #1e2a36;
+            transform: translateY(-1px);
         }
-        .btn-view {
-            background: #667eea;
-            display: inline-block;
-            text-decoration: none;
-            padding: 8px 15px;
-            border-radius: 5px;
-            color: white;
-            margin-right: 10px;
+
+        /* Форма добавления цели (модальная) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
         }
-        .btn-delete {
-            background: #e74c3c;
-            display: inline-block;
-            text-decoration: none;
-            padding: 8px 15px;
-            border-radius: 5px;
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: #f0f2f5;
+            color: #2c3e50;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background: #2c3e50;
             color: white;
             border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
             cursor: pointer;
         }
-        .empty {
-            text-align: center;
-            color: white;
+
+        /* Список целей */
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .goal-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+        }
+
+        .goal-card:hover {
+            transform: translateX(4px);
+            border-color: #cbd5e0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .goal-title {
             font-size: 18px;
-            padding: 40px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .goal-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #e8f0fe;
+            color: #3b82f6;
+        }
+
+        .status-in_progress {
+            background: #fef3e8;
+            color: #f59e0b;
+        }
+
+        .status-completed {
+            background: #e8f5e9;
+            color: #10b981;
+        }
+
+        .goal-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .goal-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .goal-meta i {
+            margin-right: 4px;
+        }
+
+        .goal-progress {
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            background: #f1f5f9;
+            border-radius: 6px;
+            height: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #3b82f6;
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Скролл */
+        .sidebar::-webkit-scrollbar,
+        .main::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track,
+        .main::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .main::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 900px) {
+            .app {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            .main {
+                padding: 30px 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎯 Мои цели</h1>
-            <p>Ставь цели, отслеживай прогресс, достигай результатов!</p>
+    <div class="app">
+        <!-- Левая панель: календарь и статистика -->
+        <div class="sidebar">
+            <div class="calendar-header">
+                <div class="calendar-month">{{ calendar.month_name }} {{ calendar.year }}</div>
+                <div class="calendar-nav">
+                    <a href="/{{ prev_month.year }}/{{ prev_month.month }}"><i class="fas fa-chevron-left"></i></a>
+                    <a href="/"><i class="fas fa-calendar-day"></i></a>
+                    <a href="/{{ next_month.year }}/{{ next_month.month }}"><i class="fas fa-chevron-right"></i></a>
+                </div>
+            </div>
+
+            <div class="calendar-weekdays">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+
+            <div class="calendar-days">
+                {% for week in calendar.weeks %}
+                    {% for day in week %}
+                        {% if day == 0 %}
+                            <div class="calendar-day other-month"></div>
+                        {% else %}
+                            {% set date_key = "%04d-%02d-%02d"|format(calendar.year, calendar.month, day) %}
+                            {% set goals_data = deadlines_by_date.get(date_key, []) %}
+                            {% set has_deadline = goals_data|length > 0 %}
+                            {% set is_today = current_date.year == calendar.year and current_date.month == calendar.month and day == current_date.day %}
+
+                            {# Определяем класс для дедлайна #}
+                            {% set deadline_class = '' %}
+                            {% if has_deadline %}
+                                {% set first_goal = goals_data[0] %}
+                                {% set deadline_status = first_goal.status %}
+                                {% if deadline_status == 'passed' %}
+                                    {% set deadline_class = 'deadline-passed' %}
+                                {% elif deadline_status == 'today' %}
+                                    {% set deadline_class = 'deadline-today' %}
+                                {% elif deadline_status == 'soon' %}
+                                    {% set deadline_class = 'deadline-soon' %}
+                                {% else %}
+                                    {% set deadline_class = 'deadline-upcoming' %}
+                                {% endif %}
+                            {% endif %}
+
+                            <div class="calendar-day
+                                {% if is_today %}today{% endif %}
+                                {% if has_deadline %}has-deadline{% endif %}
+                                {{ deadline_class }}">
+                                <div class="day-number">{{ day }}</div>
+                                {% if has_deadline %}
+                                    <div class="day-dot"></div>
+                                    <div class="deadline-tooltip">
+                                        {% for goal_data in goals_data %}
+                                            {{ goal_data.title }}{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Всего целей</span>
+                    <span class="stat-value" id="total-goals">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">В процессе</span>
+                    <span class="stat-value" id="in-progress">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Выполнено</span>
+                    <span class="stat-value" id="completed-goals">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Шагов сделано</span>
+                    <span class="stat-value" id="total-steps">0</span>
+                </div>
+            </div>
         </div>
 
-        <div class="form-card">
+        <!-- Правая панель: цели -->
+        <div class="main">
+            <div class="goals-header">
+                <h1>Мои цели</h1>
+                <button class="add-goal-btn" onclick="openModal()">
+                    <i class="fas fa-plus"></i> Новая цель
+                </button>
+            </div>
+
+            <div class="goals-list">
+                {% if goals %}
+                    {% for goal in goals %}
+                    <div class="goal-card" onclick="window.location.href='/goal/{{ goal.id }}'">
+                        <div class="goal-header">
+                            <div class="goal-title">{{ goal.title }}</div>
+                            <div class="goal-status status-{{ goal.status if goal.status else 'active' }}">
+                                {% if goal.status == 'completed' %}✓ Выполнена
+                                {% elif goal.status == 'in_progress' %}⚡ В процессе
+                                {% else %}🎯 Активна{% endif %}
+                            </div>
+                        </div>
+                        {% if goal.description %}
+                        <div class="goal-description">{{ goal.description[:120] }}{% if goal.description|length > 120 %}...{% endif %}</div>
+                        {% endif %}
+                        <div class="goal-meta">
+                            <span><i class="far fa-calendar"></i> {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Без срока' }}</span>
+                            <span><i class="fas fa-tasks"></i> {{ goal.progress_items|length }} шагов</span>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%"></div>
+                            </div>
+                            <div class="progress-text">{{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}% выполнено</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="far fa-smile-wink"></i>
+                        <p>У вас пока нет целей</p>
+                        <p style="font-size: 14px; margin-top: 8px;">Нажмите «Новая цель», чтобы начать</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для добавления цели -->
+    <div id="goalModal" class="modal">
+        <div class="modal-content">
             <h2>Новая цель</h2>
             <form action="/create_goal" method="POST">
                 <div class="form-group">
-                    <label for="title">Что нужно сделать?</label>
-                    <input type="text" id="title" name="title" required placeholder="Например: Выучить Python">
+                    <label>Название</label>
+                    <input type="text" name="title" required placeholder="Например: Закончить проект">
                 </div>
                 <div class="form-group">
-                    <label for="deadline">Срок выполнения</label>
-                    <input type="datetime-local" id="deadline" name="deadline" required>
+                    <label>Описание (необязательно)</label>
+                    <textarea name="description" placeholder="Детали и заметки..."></textarea>
                 </div>
-                <button type="submit">➕ Создать цель</button>
+                <div class="form-group">
+                    <label>Срок выполнения</label>
+                    <input type="datetime-local" name="deadline" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn-submit">Создать</button>
+                </div>
             </form>
         </div>
-
-        <div class="goals-grid">
-            {% if goals %}
-                {% for goal in goals %}
-                <div class="goal-card">
-                    <div class="goal-title">{{ goal.title }}</div>
-                    <div class="goal-deadline">
-                        📅 Срок: {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Не указан' }}
-                    </div>
-                    <div class="goal-progress">
-                        📊 Прогресс: {{ goal.progress_items|length }} шагов
-                    </div>
-                    <div>
-                        <a href="/goal/{{ goal.id }}" class="btn-view">Подробнее</a>
-                        <form action="/delete_goal/{{ goal.id }}" method="POST" style="display: inline;">
-                            <button type="submit" class="btn-delete" onclick="return confirm('Удалить цель?')">🗑 Удалить</button>
-                        </form>
-                    </div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty">🎉 Пока нет целей. Создайте первую!</div>
-            {% endif %}
-        </div>
     </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('goalModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('goalModal').classList.remove('active');
+        }
+
+        // Закрытие модалки при клике вне
+        window.onclick = function(event) {
+            const modal = document.getElementById('goalModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Загрузка статистики
+        fetch('/api/stats')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total-goals').textContent = data.total;
+                document.getElementById('in-progress').textContent = data.in_progress;
+                document.getElementById('completed-goals').textContent = data.completed;
+                document.getElementById('total-steps').textContent = data.total_steps;
+            });
+    </script>
 </body>
 </html>
