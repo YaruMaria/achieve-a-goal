@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ goal.title }} - Детали цели</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .back-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+        }
+        .goal-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .goal-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .goal-deadline {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .progress-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .progress-list {
+            margin-top: 20px;
+        }
+        .progress-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .progress-date {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        .progress-desc {
+            font-size: 16px;
+            color: #333;
+        }
+        h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .empty-progress {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Назад к списку целей</a>
+
+        <div class="goal-card">
+            <div class="goal-title">{{ goal.title }}</div>
+            <div class="goal-deadline">
+                📅 Срок выполнения: {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Не указан' }}
+            </div>
+            <div class="goal-progress">
+                🎯 Всего шагов: {{ goal.progress_items|length }}
+            </div>
+        </div>
+
+        <div class="progress-form">
+            <h3>➕ Добавить шаг прогресса</h3>
+            <form action="/add_progress/{{ goal.id }}" method="POST">
+                <input type="text" name="description" placeholder="Что вы сделали для достижения цели?" required>
+                <button type="submit">Добавить шаг</button>
+            </form>
+        </div>
+
+        <div class="progress-list">
+            <h3>📝 История прогресса</h3>
+            {% if goal.progress_items %}
+                {% for item in goal.progress_items|reverse %}
+                <div class="progress-item">
+                    <div class="progress-date">{{ item.date }}</div>
+                    <div class="progress-desc">{{ item.description }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-progress">
+                    Пока нет записей о прогрессе. Добавьте первый шаг!
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

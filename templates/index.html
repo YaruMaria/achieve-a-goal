@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои цели</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"], input[type="datetime-local"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .goals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .goal-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .goal-card:hover {
+            transform: translateY(-5px);
+        }
+        .goal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .goal-deadline {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .goal-progress {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .btn-view {
+            background: #667eea;
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            margin-right: 10px;
+        }
+        .btn-delete {
+            background: #e74c3c;
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .empty {
+            text-align: center;
+            color: white;
+            font-size: 18px;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Мои цели</h1>
+            <p>Ставь цели, отслеживай прогресс, достигай результатов!</p>
+        </div>
+
+        <div class="form-card">
+            <h2>Новая цель</h2>
+            <form action="/create_goal" method="POST">
+                <div class="form-group">
+                    <label for="title">Что нужно сделать?</label>
+                    <input type="text" id="title" name="title" required placeholder="Например: Выучить Python">
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Срок выполнения</label>
+                    <input type="datetime-local" id="deadline" name="deadline" required>
+                </div>
+                <button type="submit">➕ Создать цель</button>
+            </form>
+        </div>
+
+        <div class="goals-grid">
+            {% if goals %}
+                {% for goal in goals %}
+                <div class="goal-card">
+                    <div class="goal-title">{{ goal.title }}</div>
+                    <div class="goal-deadline">
+                        📅 Срок: {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Не указан' }}
+                    </div>
+                    <div class="goal-progress">
+                        📊 Прогресс: {{ goal.progress_items|length }} шагов
+                    </div>
+                    <div>
+                        <a href="/goal/{{ goal.id }}" class="btn-view">Подробнее</a>
+                        <form action="/delete_goal/{{ goal.id }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn-delete" onclick="return confirm('Удалить цель?')">🗑 Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty">🎉 Пока нет целей. Создайте первую!</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
