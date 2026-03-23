@@ -154,7 +154,6 @@
         .progress-percent {
             font-size: 48px;
             font-weight: 700;
-            font-weight: 700;
             color: #2c3e50;
             margin-bottom: 8px;
         }
@@ -235,14 +234,32 @@
             margin-bottom: 12px;
             border-radius: 10px;
             display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             gap: 15px;
             transition: all 0.2s;
         }
 
         .progress-item:hover {
             background: #f1f5f9;
+        }
+
+        .progress-item.completed {
+            background: #f0fdf4;
+            opacity: 0.8;
+        }
+
+        .progress-checkbox {
+            flex-shrink: 0;
+        }
+
+        .progress-checkbox input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .progress-content {
+            flex: 1;
         }
 
         .progress-date {
@@ -257,6 +274,11 @@
             line-height: 1.5;
         }
 
+        .progress-item.completed .progress-desc {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
         .delete-progress {
             background: none;
             border: none;
@@ -264,6 +286,7 @@
             cursor: pointer;
             padding: 5px;
             transition: color 0.2s;
+            flex-shrink: 0;
         }
 
         .delete-progress:hover {
@@ -280,6 +303,15 @@
             margin: 20px 0;
             border: none;
             border-top: 1px solid #e9ecef;
+        }
+
+        .stats-summary {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
         }
 
         @media (max-width: 600px) {
@@ -337,26 +369,37 @@
             {% endif %}
 
             <div class="goal-meta">
-    <span><i class="far fa-calendar"></i>
-        Срок:
-        {% if goal.deadline %}
-            {% set deadline_parts = goal.deadline[:16].replace('T', ' ') %}
-            {{ deadline_parts }}
-        {% else %}
-            Не указан
-        {% endif %}
-    </span>
-    <span><i class="fas fa-chart-line"></i> {{ goal.progress_items|length }} шагов</span>
-</div>
+                <span><i class="far fa-calendar"></i>
+                    Срок:
+                    {% if goal.deadline %}
+                        {% if goal.deadline[:10] %}
+                            {{ goal.deadline[:10].replace('-', '.') }}
+                        {% else %}
+                            {{ goal.deadline }}
+                        {% endif %}
+                    {% else %}
+                        Не указан
+                    {% endif %}
+                </span>
+                <span><i class="fas fa-tasks"></i> {{ goal.progress_items|length }} шагов</span>
+            </div>
+        </div>
 
         <div class="progress-section">
+            {% set total_items = goal.progress_items|length %}
+            {% set completed_items = goal.progress_items|selectattr('completed', 'equalto', true)|list|length %}
+            {% set percent = (completed_items / total_items * 100) if total_items > 0 else 0 %}
+
             <div class="progress-stats">
                 <div class="progress-percent">
-                    {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%
+                    {{ percent|round|int }}%
                 </div>
-                <div style="color: #7f8c8d; font-size: 14px;">общий прогресс</div>
+                <div style="color: #7f8c8d; font-size: 14px;">выполнено шагов</div>
                 <div class="progress-bar-bg">
-                    <div class="progress-bar-fill" style="width: {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%"></div>
+                    <div class="progress-bar-fill" style="width: {{ percent }}%"></div>
+                </div>
+                <div style="margin-top: 10px; font-size: 12px;">
+                    {{ completed_items }} из {{ total_items }} шагов выполнено
                 </div>
             </div>
 
@@ -364,18 +407,25 @@
                 <h3>Добавить шаг</h3>
                 <form action="/add_progress/{{ goal.id }}" method="POST">
                     <div class="input-group">
-                        <input type="text" name="description" placeholder="Что вы сделали?" required>
+                        <input type="text" name="description" placeholder="Что нужно сделать?" required>
                         <button type="submit" class="btn-primary">Добавить</button>
                     </div>
                 </form>
             </div>
 
             <div class="progress-list">
-                <h3>История</h3>
+                <h3>Список шагов</h3>
                 {% if goal.progress_items %}
                     {% for item in goal.progress_items|reverse %}
-                    <div class="progress-item">
-                        <div style="flex: 1;">
+                    <div class="progress-item {% if item.completed %}completed{% endif %}">
+                        <div class="progress-checkbox">
+                            <form action="/toggle_progress/{{ goal.id }}/{{ item.id }}" method="POST">
+                                <button type="submit" style="background: none; border: none; padding: 0; cursor: pointer;">
+                                    <input type="checkbox" {% if item.completed %}checked{% endif %} onclick="this.form.submit()">
+                                </button>
+                            </form>
+                        </div>
+                        <div class="progress-content">
                             <div class="progress-date">
                                 <i class="far fa-clock"></i> {{ item.date }}
                             </div>
@@ -391,11 +441,22 @@
                 {% else %}
                     <div class="empty-progress">
                         <i class="far fa-smile" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
-                        <p>Нет записей о прогрессе</p>
-                        <p style="font-size: 13px; margin-top: 5px;">Добавьте первый шаг</p>
+                        <p>Нет шагов</p>
+                        <p style="font-size: 13px; margin-top: 5px;">Добавьте первый шаг к цели</p>
                     </div>
                 {% endif %}
             </div>
+
+            {% if goal.progress_items %}
+            <div class="stats-summary">
+                <i class="fas fa-chart-line"></i>
+                {% if total_items == completed_items %}
+                    Все шаги выполнены! 🎉
+                {% else %}
+                    Осталось выполнить {{ total_items - completed_items }} шагов
+                {% endif %}
+            </div>
+            {% endif %}
         </div>
     </div>
 </body>

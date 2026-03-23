@@ -588,12 +588,16 @@
                     <span class="stat-value" id="in-progress">0</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-label">Выполнено</span>
+                    <span class="stat-label">Выполнено целей</span>
                     <span class="stat-value" id="completed-goals">0</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-label">Шагов сделано</span>
+                    <span class="stat-label">Всего шагов</span>
                     <span class="stat-value" id="total-steps">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Выполнено шагов</span>
+                    <span class="stat-value" id="completed-steps">0</span>
                 </div>
             </div>
         </div>
@@ -623,14 +627,23 @@
                         <div class="goal-description">{{ goal.description[:120] }}{% if goal.description|length > 120 %}...{% endif %}</div>
                         {% endif %}
                         <div class="goal-meta">
-                            <span><i class="far fa-calendar"></i> {{ goal.deadline.replace('T', ' ') if goal.deadline else 'Без срока' }}</span>
+                            <span><i class="far fa-calendar"></i>
+                                {% if goal.deadline %}
+                                    {{ goal.deadline[:10].replace('-', '.') }}
+                                {% else %}
+                                    Без срока
+                                {% endif %}
+                            </span>
                             <span><i class="fas fa-tasks"></i> {{ goal.progress_items|length }} шагов</span>
                         </div>
                         <div class="goal-progress">
+                            {% set total_items = goal.progress_items|length %}
+                            {% set completed_items = goal.progress_items|selectattr('completed', 'equalto', true)|list|length %}
+                            {% set percent = (completed_items / total_items * 100) if total_items > 0 else 0 %}
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: {{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}%"></div>
+                                <div class="progress-fill" style="width: {{ percent }}%"></div>
                             </div>
-                            <div class="progress-text">{{ (goal.progress_items|length * 10) if goal.progress_items|length <= 10 else 100 }}% выполнено</div>
+                            <div class="progress-text">{{ percent|round|int }}% выполнено</div>
                         </div>
                     </div>
                     {% endfor %}
@@ -695,6 +708,7 @@
                 document.getElementById('in-progress').textContent = data.in_progress;
                 document.getElementById('completed-goals').textContent = data.completed;
                 document.getElementById('total-steps').textContent = data.total_steps;
+                document.getElementById('completed-steps').textContent = data.completed_steps;
             });
     </script>
 </body>

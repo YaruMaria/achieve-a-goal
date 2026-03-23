@@ -1,4 +1,3 @@
-# app.py
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 import json
 import os
@@ -117,7 +116,6 @@ def create_goal():
     if title and deadline_str:
         try:
             # Преобразуем дату из формы в ISO формат
-            # Формат из input datetime-local: "2024-12-31T12:00"
             deadline_dt = datetime.fromisoformat(deadline_str)
             # Сохраняем в ISO формате
             deadline_iso = deadline_dt.isoformat()
@@ -137,7 +135,6 @@ def create_goal():
         except Exception as e:
             print(f"Ошибка при создании цели: {e}")
 
-    # Возвращаемся к текущему месяцу
     return redirect(url_for('index'))
 
 
@@ -168,7 +165,8 @@ def add_progress(goal_id):
             progress_item = {
                 'id': len(goal['progress_items']) + 1,
                 'description': description,
-                'date': datetime.now().strftime('%d.%m.%Y %H:%M')
+                'date': datetime.now().strftime('%d.%m.%Y %H:%M'),
+                'completed': False  # Добавляем поле для отметки выполнения
             }
             goal['progress_items'].append(progress_item)
 
@@ -176,6 +174,21 @@ def add_progress(goal_id):
                 goal['status'] = 'in_progress'
 
             save_data(data)
+
+    return redirect(url_for('goal_detail', goal_id=goal_id))
+
+
+@app.route('/toggle_progress/<int:goal_id>/<int:progress_id>', methods=['POST'])
+def toggle_progress(goal_id, progress_id):
+    data = load_data()
+    goal = next((g for g in data['goals'] if g['id'] == goal_id), None)
+
+    if goal:
+        for item in goal['progress_items']:
+            if item['id'] == progress_id:
+                item['completed'] = not item.get('completed', False)
+                break
+        save_data(data)
 
     return redirect(url_for('goal_detail', goal_id=goal_id))
 
@@ -217,12 +230,17 @@ def api_stats():
     completed = len([g for g in data['goals'] if g.get('status') == 'completed'])
     in_progress = len([g for g in data['goals'] if g.get('status') == 'in_progress'])
     total_steps = sum(len(g.get('progress_items', [])) for g in data['goals'])
+    completed_steps = sum(
+        sum(1 for item in g.get('progress_items', []) if item.get('completed', False))
+        for g in data['goals']
+    )
 
     return jsonify({
         'total': total,
         'completed': completed,
         'in_progress': in_progress,
-        'total_steps': total_steps
+        'total_steps': total_steps,
+        'completed_steps': completed_steps
     })
 
 
